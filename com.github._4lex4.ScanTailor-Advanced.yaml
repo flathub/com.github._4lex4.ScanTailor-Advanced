@@ -4,8 +4,8 @@ runtime-version: 5.15-25.08
 sdk: org.kde.Sdk
 command: scantailor
 rename-desktop-file: scantailor.desktop
-rename-icon: ScanTailor
 rename-mime-file: scantailor-project.xml
+rename-icon: ScanTailor
 finish-args:
   - --socket=x11
   - --share=ipc
@@ -21,34 +21,16 @@ cleanup:
   - /share/man
 modules:
   - name: boost
-    sources:
-      - type: archive
-        url: https://archives.boost.io/release/1.68.0/source/boost_1_68_0.tar.bz2
-        sha256: 7f6130bc3cf65f56a618888ce9d5ea704fa10b462be126ad053e80e553d6d8b7
     buildsystem: simple
     build-commands:
       - ./bootstrap.sh --prefix=/app --with-libraries=test,system,signals
       - ./b2 -j "${FLATPAK_BUILDER_N_JOBS}" install
+    sources:
+      - type: archive
+        url: https://archives.boost.io/release/1.68.0/source/boost_1_68_0.tar.bz2
+        sha256: 7f6130bc3cf65f56a618888ce9d5ea704fa10b462be126ad053e80e553d6d8b7
 
   - name: scantailor-advanced
-    sources:
-      - type: git
-        url: https://github.com/4lex4/scantailor-advanced.git
-        tag: v1.0.16
-        commit: 5e0068f5139575bce07d2284f12e1d3cf4609e9c
-        x-checker-data:
-          type: json
-          url: https://api.github.com/repos/4lex4/scantailor-advanced/releases
-          tag-query: '[.[] | select(.draft == false and (.prerelease == false or (.tag_name
-            | startswith("v"))))][0].tag_name'
-      - type: file
-        path: com.github._4lex4.ScanTailor-Advanced.metainfo.xml.in
-      - type: patch
-        path: scantailor-square-appicon.patch
-      - type: patch
-        path: scantailor-qt5.15.patch
-      - type: patch
-        path: scantailor-tiffsave-fix.patch
     buildsystem: cmake-ninja
     config-opts:
       - -DCMAKE_BUILD_TYPE=RelWithDebInfo
@@ -60,3 +42,20 @@ modules:
         date="$(git log -1 --date=short --format=%cd)"
         sed -e "s/{RELEASE_VERSION}/${version}/g" -e "s/{RELEASE_DATE}/${date}/g" com.github._4lex4.ScanTailor-Advanced.metainfo.xml.in >com.github._4lex4.ScanTailor-Advanced.metainfo.xml
         install -Dm0644 -t /app/share/metainfo com.github._4lex4.ScanTailor-Advanced.metainfo.xml
+    sources:
+      - type: git
+        url: https://github.com/4lex4/scantailor-advanced.git
+        tag: v1.0.16
+        commit: 5e0068f5139575bce07d2284f12e1d3cf4609e9c
+        x-checker-data:
+          type: json
+          url: https://api.github.com/repos/4lex4/scantailor-advanced/releases
+          tag-query: '[.[] | select(.draft == false and (.prerelease == false or (.tag_name | startswith("v"))))][0].tag_name'
+      - type: file
+        path: com.github._4lex4.ScanTailor-Advanced.metainfo.xml.in
+      - type: patch
+        path: scantailor-square-appicon.patch
+      - type: patch
+        path: scantailor-qt5.15.patch
+      - type: patch
+        path: scantailor-tiffsave-fix.patch
