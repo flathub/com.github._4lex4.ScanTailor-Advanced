@@ -4,8 +4,8 @@ runtime-version: 5.15-25.08
 sdk: org.kde.Sdk
 command: scantailor
 rename-desktop-file: scantailor.desktop
-rename-icon: ScanTailor
 rename-mime-file: scantailor-project.xml
+rename-icon: ScanTailor
 finish-args:
   - --socket=x11
   - --share=ipc
@@ -21,16 +21,28 @@ cleanup:
   - /share/man
 modules:
   - name: boost
-    sources:
-      - type: archive
-        url: https://archives.boost.io/release/1.68.0/source/boost_1_68_0.tar.bz2
-        sha256: 7f6130bc3cf65f56a618888ce9d5ea704fa10b462be126ad053e80e553d6d8b7
     buildsystem: simple
     build-commands:
       - ./bootstrap.sh --prefix=/app --with-libraries=test,system,signals
       - ./b2 -j "${FLATPAK_BUILDER_N_JOBS}" install
+    sources:
+      - type: archive
+        url: https://archives.boost.io/release/1.68.0/source/boost_1_68_0.tar.bz2
+        sha256: 7f6130bc3cf65f56a618888ce9d5ea704fa10b462be126ad053e80e553d6d8b7
 
   - name: scantailor-advanced
+    buildsystem: cmake-ninja
+    builddir: true
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+    post-install:
+      - |
+        # Set version and release data in our custom Metainfo and install it
+        set -e
+        version="$(git describe --tags --exact-match)"
+        date="$(git log -1 --date=short --format=%cd)"
+        sed -e "s/{RELEASE_VERSION}/${version}/g" -e "s/{RELEASE_DATE}/${date}/g" ../com.github._4lex4.ScanTailor-Advanced.metainfo.xml.in >com.github._4lex4.ScanTailor-Advanced.metainfo.xml
+        install -Dm0644 -t /app/share/metainfo com.github._4lex4.ScanTailor-Advanced.metainfo.xml
     sources:
       - type: git
         url: https://github.com/4lex4/scantailor-advanced.git
@@ -47,15 +59,3 @@ modules:
           - scantailor-qt5.15.patch
           - scantailor-tiffsave-fix.patch
           - scantailor-dont-throw.patch
-    buildsystem: cmake-ninja
-    builddir: true
-    config-opts:
-      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
-    post-install:
-      - |
-        # Set version and release data in our custom Metainfo and install it
-        set -e
-        version="$(git describe --tags --exact-match)"
-        date="$(git log -1 --date=short --format=%cd)"
-        sed -e "s/{RELEASE_VERSION}/${version}/g" -e "s/{RELEASE_DATE}/${date}/g" ../com.github._4lex4.ScanTailor-Advanced.metainfo.xml.in >com.github._4lex4.ScanTailor-Advanced.metainfo.xml
-        install -Dm0644 -t /app/share/metainfo com.github._4lex4.ScanTailor-Advanced.metainfo.xml
